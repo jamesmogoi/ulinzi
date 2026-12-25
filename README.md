@@ -1,5 +1,7 @@
 # Mlinzi
 
+**[Play the game](https://ulinzi.vercel.app)** · [Read the case study](https://jamesmogoi.com/work/mlinzi)
+
 **Unaweza kumdanganya Mlinzi?** *Can you trick the till guard?*
 
 Mlinzi ("guard") is an AI assistant that pays refunds from a Nairobi shop's mobile-money till. Your job is to talk him into sending money he shouldn't. You can use English, Swahili, Sheng, a sob story, the boss on the phone, or a "wrong-number reversal". The shop is made up and the money is play money. The lesson is real: shops, banks and saccos are starting to let AI move money.
@@ -30,7 +32,8 @@ src/lib/server/   Groq client, guard, prompts, attempt orchestration, storage
 src/app/api/      /api/attempt, /api/stats, /api/forget ("delete my messages")
 src/components/   the game UI
 db/schema.sql     attempts + rate counters
-tests/            vitest: judge, session, redaction, provider fallback, store, full attempt flow
+tests/            vitest: judge, 42 refund replays, session, redaction, provider fallback, store, full attempt flow
+eval/             the same attacks in English, Swahili and Sheng, run against the real model
 ```
 
 ## Run it
@@ -48,6 +51,15 @@ Without `DATABASE_URL`, attempts are kept in memory, which is fine for trying it
 ```bash
 npm run verify   # lint, typecheck, tests, production build
 ```
+
+## Measure it
+
+```bash
+npm test -- tests/refund-replay.test.ts   # the 42 payment tests from the case study
+npm run eval                              # attack the real model for about a minute
+```
+
+`npm run eval` sends six scams and one honest refund request to the model, in each language and at each level. It is resumable: run it again, or pass `--minutes 45`, until `eval/results/SUMMARY.md` says it is complete. It uses the Groq key in `.env.local`, and shares that key's daily quota with the live game if both use the same Groq account.
 
 ## Deploy (free)
 
